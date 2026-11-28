@@ -15,4 +15,5 @@
 - Use US English spelling and match the style of surrounding code.
 - Name branches `chagui/{component}/{description}`.
 - Keep changes focused on one concern; use Graphite (`gt`) to split stacked PRs.
+- Never add `Co-Authored-By:` or `Signed-off-by:` trailers to commits.
 - Cover behavioral changes with tests and include a reproduction test for bug fixes.
