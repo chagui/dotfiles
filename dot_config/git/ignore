@@ -381,4 +381,5 @@ rust-project.json
 
 .claude/
 .cursor/
+.pi/
 # vi: ft=gitignore
