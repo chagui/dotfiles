@@ -5,6 +5,7 @@
     "NVIM_PROFILE": "editor"
   },
   "enabledPlugins": {
+    "gopls-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
