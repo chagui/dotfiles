@@ -382,4 +382,6 @@ rust-project.json
 .claude/
 .cursor/
 .pi/
+.archify/
+.vitrine/
 # vi: ft=gitignore
