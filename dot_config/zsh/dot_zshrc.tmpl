@@ -47,7 +47,6 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-[ -s "$ZCONFDIR/.aliases" ] && source "$ZCONFDIR/.aliases"
 [ -s "$ZCONFDIR/.functions" ] && source "$ZCONFDIR/.functions"
 [ -s "$ZCONFDIR/.local" ] && . "$ZCONFDIR/.local"
 [ -s "$ZCONFDIR/fzf-git.sh" ] && . "$ZCONFDIR/fzf-git.sh"
@@ -107,4 +106,7 @@ bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
 
 [ -s "$ZCONFDIR/tools.zsh" ] && source "$ZCONFDIR/tools.zsh"
+# Source aliases after third-party scripts/plugins/tools so aliases like
+# `cat='bat -p'` don't hijack function definitions parsed during init (e.g. fzf-git.sh).
+[ -s "$ZCONFDIR/.aliases" ] && source "$ZCONFDIR/.aliases"
 [ -s "$ZCONFDIR/local.zsh" ] && source "$ZCONFDIR/local.zsh"
