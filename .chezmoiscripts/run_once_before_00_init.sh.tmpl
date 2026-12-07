@@ -22,7 +22,7 @@ fi
 
 # Install packages from embedded Brewfile
 echo "Installing packages from Brewfile..."
-brew bundle --file=/dev/stdin <<EOF
+brew bundle --file=/dev/stdin <<'EOF'
 tap "1password/tap"
 tap "derailed/k9s"
 tap "hashicorp/tap"

@@ -76,6 +76,13 @@ echo "==> [3/5] shellcheck rendered init script"
 # right place for shell-style enforcement; smoke catches real bugs.
 shellcheck -s bash --exclude=SC1054,SC1072,SC1083 "$work/init.sh"
 
+# Unquoted heredoc bodies are shell-expanded: a backticked comment in the
+# embedded Brewfile once ran `tree-sitter build` in $HOME during bootstrap.
+if grep -nE '<<-?[A-Za-z_][A-Za-z0-9_]*[[:space:]]*$' "$work/init.sh"; then
+    echo "ERROR: unquoted heredoc delimiter in rendered init script; use <<'EOF'" >&2
+    exit 1
+fi
+
 echo "==> [4/5] .xdg.* resolves with XDG_* unset"
 for tmpl in "$TOML_TMPL" "$SOURCE_DIR/dot_config/chezmoi/private_chezmoi.toml.tmpl"; do
     rendered=$(env -u XDG_CACHE_HOME -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME \
