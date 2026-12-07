@@ -8,7 +8,9 @@
 #      live pre-commit hooks, which exclude *.tmpl because raw Go-template
 #      syntax breaks shellcheck. (shfmt is intentionally not run — see step
 #      3's comment in the script body for why.)
-#   3. `chezmoi apply --dry-run` with the rendered config against a throwaway dir.
+#   3. Render both chezmoi.toml templates with XDG_* unset and check every
+#      .xdg.* value still resolves (non-interactive applies lack XDG_*).
+#   4. `chezmoi apply --dry-run` with the rendered config against a throwaway dir.
 #      Per chezmoi semantics, --dry-run does NOT execute run_once_* scripts;
 #      it only validates the source state can be planned end-to-end.
 #
@@ -49,21 +51,21 @@ darwin | linux) ;;
     ;;
 esac
 
-echo "==> [1/4] render init template (chezmoi.os=$OS)"
+echo "==> [1/5] render init template (chezmoi.os=$OS)"
 chezmoi execute-template <"$INIT_TMPL" >"$work/init.sh"
 if [ ! -s "$work/init.sh" ]; then
     echo "ERROR: rendered init script is empty" >&2
     exit 1
 fi
 
-echo "==> [2/4] render .chezmoi.toml.tmpl"
+echo "==> [2/5] render .chezmoi.toml.tmpl"
 chezmoi execute-template --init <"$TOML_TMPL" >"$work/chezmoi.toml"
 if [ ! -s "$work/chezmoi.toml" ]; then
     echo "ERROR: rendered chezmoi.toml is empty" >&2
     exit 1
 fi
 
-echo "==> [3/4] shellcheck rendered init script"
+echo "==> [3/5] shellcheck rendered init script"
 # SC1054/SC1083 are the codes the source template already disables (raw
 # Go-template braces); they're irrelevant to the rendered output but the
 # disable directive can land at EOF when one OS branch is elided, which
@@ -74,7 +76,19 @@ echo "==> [3/4] shellcheck rendered init script"
 # right place for shell-style enforcement; smoke catches real bugs.
 shellcheck -s bash --exclude=SC1054,SC1072,SC1083 "$work/init.sh"
 
-echo "==> [4/4] chezmoi apply --dry-run (no scripts will execute)"
+echo "==> [4/5] .xdg.* resolves with XDG_* unset"
+for tmpl in "$TOML_TMPL" "$SOURCE_DIR/dot_config/chezmoi/private_chezmoi.toml.tmpl"; do
+    rendered=$(env -u XDG_CACHE_HOME -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_STATE_HOME \
+        chezmoi execute-template --init <"$tmpl")
+    for key in cache config data state; do
+        if ! grep -Eq "^[[:space:]]*${key}[[:space:]]*=[[:space:]]*\"/.+\"" <<<"$rendered"; then
+            echo "ERROR: .xdg.$key is empty in ${tmpl#"$SOURCE_DIR"/} without XDG_*" >&2
+            exit 1
+        fi
+    done
+done
+
+echo "==> [5/5] chezmoi apply --dry-run (no scripts will execute)"
 mkdir -p "$work/dest"
 # Load the init config rendered above: fresh CI runners have no user config
 # supplying .xdg.*. Keep the destination, cache, and persistent state temporary too.

@@ -5,8 +5,11 @@
 [merge]
     command = "meld"
 
+# Same fallbacks as .chezmoi.toml.tmpl: non-interactive applies (ssh, cron,
+# topgrade) often run without XDG_* exported, and an empty value here breaks
+# every template that reads .xdg.* (e.g. dot_config/wget/wgetrc.tmpl).
 [data.xdg]
-    cache = {{ env "XDG_CACHE_HOME" | quote }}
-    config = {{ env "XDG_CONFIG_HOME" | quote }}
-    data = {{ env "XDG_DATA_HOME" | quote }}
-    state = {{ env "XDG_STATE_HOME" | quote }}
+    cache = {{ env "XDG_CACHE_HOME" | default (joinPath .chezmoi.homeDir ".cache") | quote }}
+    config = {{ env "XDG_CONFIG_HOME" | default (joinPath .chezmoi.homeDir ".config") | quote }}
+    data = {{ env "XDG_DATA_HOME" | default (joinPath .chezmoi.homeDir ".local" "share") | quote }}
+    state = {{ env "XDG_STATE_HOME" | default (joinPath .chezmoi.homeDir ".local" "state") | quote }}
