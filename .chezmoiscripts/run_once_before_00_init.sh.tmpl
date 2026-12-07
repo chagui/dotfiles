@@ -219,11 +219,13 @@ fi
 
 # Rust CLIs mirrored across macOS and Linux. cargo-binstall pulls the upstream
 # prebuilt binary when available and falls back to `cargo install` from source
-# via the default `compile` strategy.
+# via the default `compile` strategy. cargo-update provides
+# `cargo install-update`, which topgrade's cargo step needs.
 echo "📦  Installing Rust CLIs via cargo binstall"
 cargo binstall --locked --no-confirm \
     bat \
     broot \
+    cargo-update \
     dns-doge \
     du-dust \
     eza \
